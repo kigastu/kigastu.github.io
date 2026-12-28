@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Junbi invite">
+<meta property="og:description" content="Open it on your iPhone or Mac to join in Junbi.">
+<title>Junbi invite</title>
+<style>
+:root { --bg: #f4f3ef; --card: #fff; --text: #1b1b1d; --soft: #65656b; --accent: #ffcf33; --line: #0001; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111113; --card: #1e1e21; --text: #f5f5f7; --soft: #a4a4ab; --line: #fff2; } }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--text);
+  font: 17px/1.45 -apple-system, system-ui, sans-serif; }
+main { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 28px 24px; }
+h1 { font-size: 24px; line-height: 1.25; margin: 0 0 8px; overflow-wrap: anywhere; }
+p { margin: 0 0 20px; color: var(--soft); }
+a, button { font: inherit; }
+.main { display: block; text-align: center; background: var(--accent); color: #1b1b1d; font-weight: 600; text-decoration: none; padding: 15px; border-radius: 999px; }
+.second { display: block; width: 100%; margin-top: 10px; padding: 13px; border: 0; border-radius: 999px; background: var(--line); color: var(--text); cursor: pointer; }
+.small { font-size: 14px; margin: 20px 0 0; }
+.small a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Junbi invite</h1>
+<p id="text">This link is not complete. Ask for it again, and open the whole link.</p>
+<div id="actions" hidden>
+<a class="main" id="open" href="#">Open in Junbi</a>
+<button class="second" id="copy" type="button">Copy the link</button>
+<p class="small">Nothing opens? Install Junbi first, then come back to this page. Or copy the link and paste it in your Junbi Inbox.</p>
+<p class="small"><a id="other" href="#">Open in ZeroStops</a></p>
+</div>
+<noscript><p>This page needs JavaScript to open the app.</p></noscript>
+</main>
+<script>
+// Everything about the invite is after "#". Browsers never send that part, so GitHub doesn't get it. This page sends nothing anywhere.
+(function () {
+  var hash = location.hash.slice(1);
+  if (hash.indexOf("join?") !== 0) return;
+  var q = new URLSearchParams(hash.slice(5));
+  var code = q.get("code"), key = q.get("key"), scope = q.get("scope"), name = (q.get("name") || "").slice(0, 80);
+  if (!code || !scope || !/^[A-Za-z0-9_-]{43}=?$/.test(key || "")) return;
+  var tail = "://join?code=" + encodeURIComponent(code) + "&name=" + encodeURIComponent(q.get("name") || "") + "&scope=" + encodeURIComponent(scope) + "#" + key;
+  var friend = scope.indexOf("friend:") === 0;
+  var get = function (id) { return document.getElementById(id); };
+  get("title").textContent = friend ? (name || "Someone") + " wants to add you as a friend in Junbi" : "Join \u201c" + (name || "Shared list") + "\u201d in Junbi";
+  get("text").textContent = friend ? "Then you can share lists with each other. The link works once, for one day." : "You both see it and can change it. The link works once, for one day.";
+  get("open").href = "junbi" + tail;
+  get("other").href = "zerostops" + tail;
+  get("copy").onclick = function () {
+    navigator.clipboard.writeText(location.href).then(function () { get("copy").textContent = "Copied"; }, function () { get("copy").textContent = "Copy it from the address bar"; });
+  };
+  get("actions").hidden = false;
+})();
+</script>
+</body>
+</html>
